@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buy or Die: The Curse in Spaceship Down to Earth</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#e9e5d8;--panel:#f6f3ea;--ink:#1b2128;--mut:#5b636b;--line:#b9b4a4;--amber:#b87a00;--red:#b3261e;--c0:#d99a00;--c1:#2a9d94;--c2:#c4372c;--c3:#7a5ac8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171c;--panel:#1b2128;--ink:#e8e4d8;--mut:#8f979e;--line:#39424b;--amber:#f2a900;--red:#ef5b4f;--c0:#f2a900;--c1:#5fd0c5;--c2:#ef5b4f;--c3:#a58cf0}}
+:root[data-theme="dark"]{--bg:#12171c;--panel:#1b2128;--ink:#e8e4d8;--mut:#8f979e;--line:#39424b;--amber:#f2a900;--red:#ef5b4f;--c0:#f2a900;--c1:#5fd0c5;--c2:#ef5b4f;--c3:#a58cf0}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Mono",ui-monospace,monospace;min-height:100%}
+h1{font:700 clamp(26px,5vw,40px)/1 "Barlow Condensed",Impact,sans-serif;margin:0;letter-spacing:.5px}
+header{padding:14px 16px 4px}
+header p{margin:4px 0 0;color:var(--mut);max-width:70ch}
+main{display:flex;flex-wrap:wrap;gap:14px;padding:10px 16px 24px;align-items:flex-start}
+#board{display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);width:min(100%,680px);aspect-ratio:1;gap:2px;background:var(--line);border:2px solid var(--line)}
+.t{background:var(--panel);position:relative;font-size:clamp(6px,1.25vw,10px);line-height:1.15;padding:2px 2px 4px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;border-top:4px solid var(--line)}
+.t b{font:700 clamp(7px,1.5vw,12px)/1.05 "Barlow Condensed",sans-serif}
+.t .o{position:absolute;right:1px;top:1px;width:8px;height:8px;border-radius:50%}
+.t .pl{display:flex;flex-wrap:wrap;gap:1px}
+.t .pl i{width:clamp(5px,1.1vw,9px);height:clamp(5px,1.1vw,9px);border-radius:50%;display:block}
+#mid{grid-area:2/2/11/11;background:var(--panel);padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+#dice{display:flex;flex-wrap:wrap;gap:4px}
+#dice span{width:clamp(22px,4.2vw,34px);height:clamp(22px,4.2vw,34px);display:grid;place-items:center;border:2px solid var(--ink);font:700 clamp(12px,2.2vw,18px) "Barlow Condensed",sans-serif}
+#dice span.m{background:var(--amber);color:#12171c;border-color:var(--amber)}
+#acts{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 13px "IBM Plex Mono",monospace;background:var(--ink);color:var(--bg);border:0;padding:8px 12px;cursor:pointer;min-height:38px}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button.s{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.35;cursor:default}
+#side{flex:1 1 300px;min-width:280px;max-width:520px;display:flex;flex-direction:column;gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);padding:10px}
+.box h2{font:700 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+#pls div{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed var(--line)}
+#pls .cur{font-weight:600;color:var(--amber)}
+#pls .dead{text-decoration:line-through;color:var(--mut)}
+#log{height:190px;overflow:auto;font-size:12px}
+#log div{padding:1px 0}
+#build{max-height:170px;overflow:auto}
+#build div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0}
+#over{position:fixed;inset:0;background:rgba(10,13,16,.88);display:none;place-items:center;padding:20px;z-index:5}
+#over>div{background:var(--panel);padding:24px;max-width:460px;border:2px solid var(--amber)}
+.stat{color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>Buy or Die</h1>
+<p>The Curse in Spaceship Down to Earth. Bumaba na sa lupa ang sumpa. May upkeep ang bawat turn, kaya bumili, magtayo, at mabuhay hanggang ikaw na lang ang natira.</p>
+</header>
+<main>
+<div id="board" aria-label="Game board"></div>
+<div id="side">
+<div class="box"><h2>Mga manlalaro</h2><div id="pls"></div></div>
+<div class="box"><h2>Itayo (bahay at hotel)</h2><div class="stat" id="sup"></div><div id="build"></div></div>
+<div class="box"><h2>Kaganapan</h2><div id="log" aria-live="polite"></div>
+<div style="margin-top:6px;display:flex;gap:6px"><button class="s" id="snd">Sound: ON</button><button class="s" id="vox">Boses: ON</button><button class="s" id="newg">Bagong laro</button></div></div>
+</div>
+</main>
+<div id="over"><div><h1 id="ot"></h1><p id="om"></p><button id="again">Maglaro ulit</button></div></div>
+<script>
+(function(){
+var COL=["#f2a900","#5fd0c5","#ef5b4f","#a58cf0","#7bd05f","#e87fc0","#4aa3ff","#ff8a3d","#c9c9c9","#b5835a"];
+var ISL=["Hull","Cryo","Reactor","Bridge"],TY=["Village","City","Tourist Spot","Hotel"];
+var SP={0:"GO +$5,000",10:"Quarantine",20:"Airlock",30:"Spore Snap",7:"Chance",22:"Chance",36:"Chance",2:"Community Chest",17:"Community Chest",33:"Community Chest",4:"Tax",38:"Tax"};
+var CH=[["Nasira ang oxygen tank",-2500],["Nakahanap ng supplies",2000],["Spore leak sa cabin",-3500],["Rescue bonus",3000],["Fuel refund",1500],["Medical bill",-2000]];
+var CC=[["Donasyon ng crew",1800],["Repair ng hull",-2200],["Ration ni Kapitan",1200],["Curse tax",-1500],["Lucky salvage",2800]];
+var T,P,cur,round,houses,hotels,ph,draws,dv,over,snd=true,vox=true,timer;
+var $=function(i){return document.getElementById(i)};
+var money=function(n){return (n<0?"-":"")+"$"+Math.abs(Math.round(n)).toLocaleString("en-US")};
+var AC;
+function tone(f,d,t){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||"square";o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function say(s){if(!vox||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s);u.lang="fil-PH";u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+function log(s,c){var d=document.createElement("div");d.textContent=s;if(c)d.style.color=c;var l=$("log");l.appendChild(d);l.scrollTop=l.scrollHeight}
+function init(){
+ clearTimeout(timer);T=[];for(var i=0;i<40;i++){var t={i:i,own:-1,h:0,hot:false};if(SP[i]){t.sp=SP[i];t.n=SP[i]}else{t.isl=Math.floor(i/10);t.ty=TY[i%4];t.n=ISL[t.isl]+" "+t.ty;t.price=Math.round((800+i*45)/50)*50;t.cost=Math.round(t.price/100)*50}T.push(t)}
+ P=[];for(i=0;i<10;i++)P.push({n:i?"Bot "+(i+1):"Ikaw",cash:20000,pos:0,alive:true,bot:i>0});
+ cur=0;round=1;houses=100;hotels=100;ph="roll";draws=0;dv=[];over=false;$("log").innerHTML="";$("over").style.display="none";
+ log("Simula. 10 manlalaro, $20,000 bawat isa. 100 bahay at 100 hotel lang sa bank.");
+ start()}
+function render(){
+ var b=$("board");b.innerHTML="";
+ T.forEach(function(t,i){var r,c;if(i<=10){r=10;c=10-i}else if(i<20){c=0;r=10-(i-10)}else if(i<=30){r=0;c=i-20}else{c=10;r=i-30}
+  var d=document.createElement("div");d.className="t";d.style.gridArea=(r+1)+"/"+(c+1);
+  if(t.isl!=null)d.style.borderTopColor="var(--c"+t.isl+")";
+  var s="<b>"+t.n+"</b>";if(t.price)s+="<span>"+money(t.price)+(t.hot?" H":t.h?" "+"+".repeat(t.h):"")+"</span>";
+  if(t.own>=0)s+='<span class="o" style="background:'+COL[t.own]+'"></span>';
+  s+='<span class="pl">'+P.map(function(p,k){return p.alive&&p.pos==i?'<i style="background:'+COL[k]+'"></i>':""}).join("")+"</span>";
+  d.innerHTML=s;b.appendChild(d)});
+ var m=document.createElement("div");m.id="mid";
+ var me=P[cur];
+ m.innerHTML='<div><b>Turn ni '+me.n+'</b> <span class="stat">Round '+round+' · Upkeep '+money(upk())+'</span></div><div id="dice">'+dv.map(function(v){return '<span class="'+(cnt(v)%2==0&&cnt(v)>1?"m":"")+'">'+v+'</span>'}).join("")+'</div><div class="stat">'+(dv.length?"Naka-highlight ang mga numerong pantay ang bilang (2, 4, 6, 8, 10). Doon lang puwedeng bumunot.":"Igulong ang 10 dice.")+'</div><div id="acts"></div>';
+ b.appendChild(m);var a=m.querySelector("#acts");
+ function B(t,f,s){var x=document.createElement("button");x.textContent=t;if(s)x.className="s";x.onclick=f;a.appendChild(x)}
+ if(!me.bot&&me.alive&&!over){
+  if(ph=="roll")B("Roll 10 dice",roll);
+  if(ph=="buy"){var t=T[me.pos];B("Bilhin "+t.n+" "+money(t.price),function(){buy(me,t);ph=draws?"draw":"end";render()});B("Hindi",function(){ph=draws?"draw":"end";render()},1)}
+  if(ph=="draw")B("Bumunot ("+draws+")",function(){drawCard(me);draws--;if(!draws)ph="end";render()});
+  if(ph=="end")B("Tapos na ang turn",function(){next()})}
+ $("pls").innerHTML=P.map(function(p,k){return '<div class="'+(k==cur&&p.alive?"cur":"")+(p.alive?"":" dead")+'"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+COL[k]+'"></i> '+p.n+'</span><span>'+(p.alive?money(p.cash):"UBOS")+'</span></div>'}).join("");
+ $("sup").textContent="Natitirang bahay: "+houses+" · hotel: "+hotels;
+ var h=P[0].alive&&!over?T.filter(function(t){return t.own==0}):[];
+ $("build").innerHTML=h.length?"":"Wala ka pang pag-aari.";
+ h.forEach(function(t){var d=document.createElement("div");d.innerHTML="<span>"+t.n+" "+(t.hot?"(Hotel)":t.h+" bahay")+"</span>";var x=document.createElement("button");x.textContent="Itayo "+money(t.cost);x.className="s";x.disabled=cur!=0||ph=="roll"&&false||P[0].cash<t.cost;x.onclick=function(){build(P[0],t);render()};d.appendChild(x);$("build").appendChild(d)})}
+function cnt(v){return dv.filter(function(x){return x==v}).length}
+function upk(){return 2000+250*round}
+function start(){var p=P[cur];if(!p.alive||over)return next();
+ pay(p,upk(),null,"upkeep");if(!p.alive)return next();
+ ph="roll";dv=[];render();if(p.bot)timer=setTimeout(botTurn,450)}
+function next(){if(over)return;var n=0;do{cur=(cur+1)%10;if(cur==0)round++;n++}while(!P[cur].alive&&n<11);start()}
+function roll(){var p=P[cur];dv=[];for(var i=0;i<10;i++)dv.push(1+Math.floor(Math.random()*6));tone(300,.08);
+ var s=dv.reduce(function(a,b){return a+b},0);draws=0;for(var v=1;v<=6;v++){var c=cnt(v);if(c>1&&c%2==0)draws+=c-1}
+ var old=p.pos;p.pos=(old+s)%40;
+ log(p.n+" rolled "+s+(draws?" · may bunot: "+draws:" · walang bunot"));
+ if(old+s>=40){p.cash+=5000;log(p.n+" nakakuha ng $5,000 sa GO","var(--amber)");tone(880,.15)}
+ var t=T[p.pos];ph="end";
+ if(t.price){if(t.own<0){if(!p.bot&&p.cash>=t.price){ph="buy";render();return}}else if(t.own!=cur){var r=Math.round(t.hot?t.price*2.2:t.price*.2*(1+t.h*1.5));log(p.n+" nagbayad ng upa "+money(r)+" kay "+P[t.own].n);pay(p,r,P[t.own])}}
+ else if(t.sp=="Tax"){pay(p,1500,null,"tax")}
+ else if(t.sp=="Spore Snap"){var l=Math.round(p.cash*.1);log("Spore Snap! Nawala ang "+money(l)+" ni "+p.n,"var(--red)");tone(120,.4,"sawtooth");pay(p,l,null)}
+ if(!p.alive){render();return next0()}
+ if(draws&&!p.bot)ph="draw";render()}
+function next0(){setTimeout(next,600)}
+function buy(p,t){if(p.cash<t.price||t.own>=0)return;p.cash-=t.price;t.own=P.indexOf(p);log(p.n+" bumili ng "+t.n+" "+money(t.price));tone(520,.1)}
+function build(p,t){if(p.cash<t.cost||t.hot)return false;if(t.h<4){if(houses<1){log("Ubos na ang bahay sa bank");return false}t.h++;houses--}else{if(hotels<1)return false;t.h=0;t.hot=true;houses+=4;hotels--}
+ p.cash-=t.cost;log(p.n+" nagtayo sa "+t.n);tone(660,.1);return true}
+function drawCard(p){var L=(p.pos==2||p.pos==17||p.pos==33)?CC:CH;var c=L[Math.floor(Math.random()*L.length)];log(p.n+" bunot: "+c[0]+" "+money(c[1]),c[1]<0?"var(--red)":"var(--amber)");if(c[1]>0)p.cash+=c[1];else pay(p,-c[1],null)}
+function pay(p,a,to,why){if(why)log(p.n+" "+why+" "+money(a));p.cash-=a;if(to)to.cash+=a;liquidate(p)}
+function liquidate(p){var k=P.indexOf(p);
+ while(p.cash<0){var m=T.filter(function(t){return t.own==k});if(!m.length)break;
+  var t=m.filter(function(x){return x.hot||x.h})[0];
+  if(t){if(t.hot){t.hot=false;hotels++;p.cash+=t.cost*2}else{t.h--;houses++;p.cash+=Math.round(t.cost/2)}log(p.n+" nagbenta ng pag-aari para mabuhay")}
+  else{m[0].own=-1;p.cash+=Math.round(m[0].price/2);log(p.n+" isinangla at nawala ang "+m[0].n)}}
+ if(p.cash<0){p.alive=false;p.cash=0;T.forEach(function(t){if(t.own==k){if(t.hot)hotels++;houses+=t.h;t.own=-1;t.h=0;t.hot=false}});
+  log(p.n+" BANKRUPT. Ubos ang lahat ng ari-arian, bahay at hotel.","var(--red)");tone(90,.6,"sawtooth");say(k==0?"Patay ka na.":p.n+" ay bangkarote.");
+  var al=P.filter(function(x){return x.alive});if(al.length<=1)finish(al[0])}}
+function finish(w){over=true;$("over").style.display="grid";
+ $("ot").textContent=w?(w==P[0]?"Ikaw ang nabuhay":w.n+" ang nabuhay"):"Walang nabuhay";
+ $("om").textContent=w?"Ikaw lang ang natira sa 10 manlalaro. Cash: "+money(w.cash)+" sa round "+round+". Ang lahat ng iba ay ubos na ang ari-arian, bahay at hotel.":"Lahat ay bangkarote.";
+ if(!P[0].alive)$("om").textContent+=" Natalo ka.";say(w==P[0]?"Ikaw ang nabuhay.":"Game over.")}
+function botTurn(){var p=P[cur];if(!p.alive||over)return;roll();if(!p.alive||over)return;
+ var t=T[p.pos];if(t.price&&t.own<0&&p.cash>t.price+3000)buy(p,t);
+ while(draws>0&&p.alive){drawCard(p);draws--}
+ if(p.alive){var k=cur,o=T.filter(function(x){return x.own==k&&!x.hot});for(var i=0;i<2&&o.length&&p.cash>9000;i++)build(p,o[Math.floor(Math.random()*o.length)])}
+ render();if(!over)timer=setTimeout(next,500)}
+$("snd").onclick=function(){snd=!snd;this.textContent="Sound: "+(snd?"ON":"OFF")};
+$("vox").onclick=function(){vox=!vox;this.textContent="Boses: "+(vox?"ON":"OFF")};
+$("newg").onclick=init;$("again").onclick=init;
+init();
+})();
+</script>
+</body>
+</html>
